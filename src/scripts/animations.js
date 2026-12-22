@@ -108,17 +108,27 @@ if (canvas) {
 }
 
 // ====== SCROLL REVEAL ANIMATIONS ======
-const scrollObserver = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('revealed');
-      scrollObserver.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.15 });
+// Threshold must stay at 0: tall sections (Projects on mobile, one column
+// of cards) can never show 15 percent of themselves in one viewport, so a
+// fractional threshold would leave them invisible forever.
+const revealAll = (selector) => {
+  document.querySelectorAll(selector).forEach(el => el.classList.add('revealed'));
+};
 
-// Observe all elements with scroll-reveal class
-document.querySelectorAll('.scroll-reveal').forEach(el => scrollObserver.observe(el));
+if ('IntersectionObserver' in window) {
+  const scrollObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('revealed');
+        scrollObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0, rootMargin: '0px 0px -10% 0px' });
+
+  document.querySelectorAll('.scroll-reveal').forEach(el => scrollObserver.observe(el));
+} else {
+  revealAll('.scroll-reveal');
+}
 
 // ====== GLOWING CARD HOVER EFFECT ======
 document.querySelectorAll('.glow-card').forEach(card => {
@@ -139,7 +149,7 @@ const timelineObserver = new IntersectionObserver((entries) => {
       timelineObserver.unobserve(entry.target);
     }
   });
-}, { threshold: 0.2 });
+}, { threshold: 0, rootMargin: '0px 0px -10% 0px' });
 
 // Observe all timeline items
 document.querySelectorAll('.timeline-item').forEach(item => timelineObserver.observe(item));
